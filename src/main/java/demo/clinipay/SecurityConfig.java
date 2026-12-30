@@ -1,4 +1,4 @@
-package demo.payinparts;
+package demo.clinipay;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

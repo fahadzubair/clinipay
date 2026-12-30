@@ -1,4 +1,4 @@
-package demo.payinparts;
+package demo.clinipay;
 
 import java.time.Clock;
 import org.springframework.boot.SpringApplication;

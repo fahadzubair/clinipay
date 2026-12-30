@@ -1,4 +1,4 @@
-package demo.payinparts;
+package demo.clinipay;
 
 import java.util.Optional;
 import java.util.UUID;

@@ -9,7 +9,7 @@
     <relativePath/>
   </parent>
   <groupId>demo</groupId>
-  <artifactId>pay-in-parts</artifactId>
+  <artifactId>clinipay</artifactId>
   <version>1.0.0</version>
   <properties><java.version>21</java.version></properties>
   <dependencies>
