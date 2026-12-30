@@ -23,7 +23,7 @@ public class SecurityConfig {
     SecurityFilterChain security(HttpSecurity http) throws Exception {
         CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
         csrfHandler.setCsrfRequestAttributeName(null); // send the cookie on every page, so the screens can read it
-        return http.authorizeHttpRequests(a -> a.requestMatchers("/login.html", "/login.js", "/style.css", "/favicon.svg")
+        return http.authorizeHttpRequests(a -> a.requestMatchers("/login.html", "/login.js", "/style.css", "/favicon.svg", "/pay.html", "/pay.js", "/api/pay/**")
                         .permitAll()
                         .anyRequest()
                         .authenticated())

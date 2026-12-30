@@ -45,9 +45,18 @@ function show(s) {
     const name = el('b', {textContent: b.patient});
     const reveal = el('button', {className: 'link', textContent: 'Show name'});
     reveal.onclick = async () => { const r = await call(`bills/${b.id}/reveal`, {}); show(await call('state')); document.querySelector(`[data-bill="${b.id}"] b`).textContent = r.name; };
+    const link = el('button', {className: 'link', textContent: 'Create payment link'});
+    link.onclick = async () => {
+      const r = await call(`bills/${b.id}/link`, {});
+      const url = el('input', {value: location.origin + r.path, readOnly: true, ariaLabel: 'Payment link'});
+      const copy = el('button', {textContent: 'Copy'});
+      copy.onclick = async () => { await navigator.clipboard.writeText(url.value); copy.textContent = 'Copied'; };
+      link.replaceWith(el('span', {className: 'row left'}, url, copy, el('span', {className: 'soft', textContent: 'Works for 7 days'})));
+    };
     const box = el('div', {className: 'bill'}, el('div', {className: 'row'},
       el('div', {}, name, ' ', reveal, el('p', {className: 'soft', textContent: `${b.reference} · ${b.description}`})),
       el('div', {textContent: `${money(b.paidCents)} of ${money(b.totalCents)} paid`})));
+    box.append(link);
     box.dataset.bill = b.id;
     const pays = s.payments.filter(p => p.billId === b.id);
     box.append(pays.length ? el('table', {}, el('tbody', {}, ...pays.map(p => el('tr', {},

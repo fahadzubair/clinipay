@@ -42,7 +42,7 @@ public class DemoData implements CommandLineRunner {
     }
 
     public void reset() {
-        String[] tables = {"audit_event", "clinic_update", "installment", "payment_plan", "bill", "patient", "staff", "clinic"};
+        String[] tables = {"audit_event", "clinic_update", "installment", "payment_plan", "payment_link", "bill", "patient", "staff", "clinic"};
         tx.executeWithoutResult(s -> {
             for (String table : tables) {
                 db.sql("DELETE FROM " + table).update();
