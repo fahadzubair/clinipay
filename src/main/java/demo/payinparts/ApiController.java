@@ -6,17 +6,14 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -53,6 +50,7 @@ public class ApiController {
     private final JdbcClient db;
     private final PlanService plans;
     private final BillUpload upload;
+    private final PaymentLinks links;
     private final ChargeService charges;
     private final ClinicRecords clinic;
     private final SimulatedGateway gateway;
@@ -65,6 +63,7 @@ public class ApiController {
             JdbcClient db,
             PlanService plans,
             BillUpload upload,
+            PaymentLinks links,
             ChargeService charges,
             ClinicRecords clinic,
             SimulatedGateway gateway,
@@ -75,6 +74,7 @@ public class ApiController {
         this.db = db;
         this.plans = plans;
         this.upload = upload;
+        this.links = links;
         this.charges = charges;
         this.clinic = clinic;
         this.gateway = gateway;
@@ -165,6 +165,12 @@ public class ApiController {
         return state(staff);
     }
 
+    @PostMapping("/bills/{id}/link")
+    public Map<String, String> createLink(@AuthenticationPrincipal Staff staff, @PathVariable("id") long billId) {
+        // The part after # stays in the browser, so the secret is not written to web server logs.
+        return Map.of("path", "/pay.html#" + links.create(staff.clinicId(), staff.getUsername(), billId));
+    }
+
     @PostMapping("/bills/{id}/reveal")
     public Map<String, String> reveal(@AuthenticationPrincipal Staff staff, @PathVariable("id") long billId) {
         String name = db.sql("""
@@ -182,12 +188,6 @@ public class ApiController {
     public State reset(@AuthenticationPrincipal Staff staff) {
         demoData.reset();
         return state(staff);
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public Map<String, String> badRequest(IllegalArgumentException e) {
-        return Map.of("error", e.getMessage());
     }
 
     /** "Maya Sample" becomes "M•••• S.". */

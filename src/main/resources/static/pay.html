@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay your bill</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="pay">
+  <section>
+    <p id="clinic" class="soft"></p>
+    <h1 id="description">Your bill</h1>
+    <p id="total" class="big"></p>
+    <div id="choose" hidden>
+      <h2><label for="payments">How would you like to pay?</label></h2>
+      <select id="payments">
+        <option value="2">2 monthly payments</option>
+        <option value="3" selected>3 monthly payments</option>
+        <option value="4">4 monthly payments</option>
+        <option value="6">6 monthly payments</option>
+        <option value="12">12 monthly payments</option>
+      </select>
+    </div>
+    <h2 id="heading"></h2>
+    <table><tbody id="schedule"></tbody></table>
+    <button id="agree" class="main" hidden>Agree and use the demo card</button>
+    <p id="error" class="error" role="alert"></p>
+  </section>
+  <p class="soft">Demo only. In a real app, the payment provider's own card form would appear here.</p>
+</main>
+<script src="/pay.js"></script>
+</body>
+</html>
