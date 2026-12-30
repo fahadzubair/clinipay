@@ -2,8 +2,6 @@ package demo.payinparts;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
-import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -14,7 +12,7 @@ public class DemoData implements CommandLineRunner {
     static final String DEMO_PASSWORD = "demo-only";
 
     private final JdbcClient db;
-    private final FieldCipher cipher;
+    private final BillStore bills;
     private final SimulatedGateway gateway;
     private final ClinicRecords clinic;
     private final DemoCalendar calendar;
@@ -23,14 +21,14 @@ public class DemoData implements CommandLineRunner {
 
     public DemoData(
             JdbcClient db,
-            FieldCipher cipher,
+            BillStore bills,
             SimulatedGateway gateway,
             ClinicRecords clinic,
             DemoCalendar calendar,
             TransactionTemplate tx,
             PasswordEncoder passwords) {
         this.db = db;
-        this.cipher = cipher;
+        this.bills = bills;
         this.gateway = gateway;
         this.clinic = clinic;
         this.calendar = calendar;
@@ -51,10 +49,10 @@ public class DemoData implements CommandLineRunner {
             }
             addClinic(1, "Riverside Clinic", "riverside");
             addClinic(2, "Hillside Clinic", "hillside");
-            addBill(1, "Maya Sample", "Knee scan and follow-up", 120_000);
-            addBill(1, "Omar Placeholder", "Dental treatment", 64_999);
-            addBill(1, "Lena Example", "Physiotherapy course", 38_050);
-            addBill(2, "Theo Testcase", "Eye surgery", 210_000);
+            bills.add(1, "RV-1001", "Maya Sample", "Knee scan and follow-up", 120_000);
+            bills.add(1, "RV-1002", "Omar Placeholder", "Dental treatment", 64_999);
+            bills.add(1, "RV-1003", "Lena Example", "Physiotherapy course", 38_050);
+            bills.add(2, "HS-1001", "Theo Testcase", "Eye surgery", 210_000);
         });
         gateway.reset();
         clinic.reset();
@@ -65,14 +63,6 @@ public class DemoData implements CommandLineRunner {
         db.sql("INSERT INTO clinic (id, name) VALUES (?, ?)").params(id, name).update();
         db.sql("INSERT INTO staff (username, password_hash, clinic_id) VALUES (?, ?, ?)")
                 .params(username, passwordHash, id)
-                .update();
-    }
-
-    private void addBill(long clinicId, String name, String description, long totalCents) {
-        KeyHolder patientId = new GeneratedKeyHolder();
-        db.sql("INSERT INTO patient (name_encrypted) VALUES (?)").param(cipher.encrypt(name)).update(patientId, "id");
-        db.sql("INSERT INTO bill (clinic_id, patient_id, description, total_cents) VALUES (?, ?, ?, ?)")
-                .params(clinicId, patientId.getKey(), description, totalCents)
                 .update();
     }
 }
