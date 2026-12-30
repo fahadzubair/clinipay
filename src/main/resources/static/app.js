@@ -21,11 +21,9 @@ function planForm(bill) {
   const pick = el('select', {ariaLabel: 'Number of payments'}, ...[2, 3, 4, 6, 12].map(n => el('option', {value: n, textContent: n + ' payments'})));
   pick.value = 3;
   const hint = el('span', {className: 'soft'});
-  const preview = async () => {
-    const s = await call(`preview?billId=${bill.id}&payments=${pick.value}`);
-    hint.textContent = `First payment ${money(s[0].amountCents)}`;
-  };
-  pick.onchange = preview; preview();
+  // Leftover cents go on the earliest payments, so the first one is always rounded up.
+  pick.onchange = () => { hint.textContent = `First payment ${money(Math.ceil(bill.totalCents / pick.value))}`; };
+  pick.onchange();
   const go = el('button', {className: 'main', textContent: 'Create plan'});
   go.onclick = () => act('plans', {billId: bill.id, payments: Number(pick.value), cardToken: 'tok_demo_visa'});
   return el('div', {className: 'row', style: 'justify-content:flex-start;margin-top:10px'}, pick, go, hint);

@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -116,14 +115,6 @@ public class ApiController {
         Totals totals = new Totals(
                 taken.cents(), taken.times(), recorded, clinic.totalCents(keys.stream().map(PaymentKey::id).toList()));
         return new State(staff.clinicName(), staff.getUsername(), calendar.today(), gateway.next(), totals, bills, payments, events);
-    }
-
-    @GetMapping("/preview")
-    public List<PlanService.Slice> preview(
-            @AuthenticationPrincipal Staff staff,
-            @RequestParam("billId") long billId,
-            @RequestParam("payments") int payments) {
-        return plans.preview(staff.clinicId(), billId, payments);
     }
 
     @PostMapping("/plans")

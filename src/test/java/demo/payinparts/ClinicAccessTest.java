@@ -66,8 +66,6 @@ class ClinicAccessTest {
     void aClinicCannotTouchAnotherClinicsBill() throws Exception {
         web.perform(post("/api/bills/{id}/reveal", riversideBill).with(user(HILLSIDE)).with(csrf()))
                 .andExpect(status().isBadRequest());
-        web.perform(get("/api/preview?payments=3&billId=" + riversideBill).with(user(HILLSIDE)))
-                .andExpect(status().isBadRequest());
         web.perform(post("/api/plans").with(user(HILLSIDE)).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"billId\":" + riversideBill + ",\"payments\":3,\"cardToken\":\"tok_demo_visa\"}"))
                 .andExpect(status().isBadRequest());
