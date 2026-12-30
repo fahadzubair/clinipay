@@ -1,5 +1,6 @@
 package demo.payinparts;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -31,8 +32,8 @@ public class ClinicRecords {
         }
     }
 
-    public long totalCents() {
-        return clinicSystem.values().stream().mapToLong(Long::longValue).sum();
+    public long totalCents(Collection<Long> installmentIds) {
+        return installmentIds.stream().mapToLong(id -> clinicSystem.getOrDefault(id, 0L)).sum();
     }
 
     void reset() {

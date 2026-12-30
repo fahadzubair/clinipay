@@ -45,16 +45,16 @@ public class PlanService {
         return slices;
     }
 
-    public List<Slice> preview(long billId, int payments) {
-        return split(billTotal(billId), payments, calendar.today());
+    public List<Slice> preview(long clinicId, long billId, int payments) {
+        return split(billTotal(clinicId, billId), payments, calendar.today());
     }
 
     @Transactional
-    public void create(long billId, int payments, String cardToken) {
+    public void create(long clinicId, String who, long billId, int payments, String cardToken) {
         if (cardToken == null || !TOKEN.matcher(cardToken).matches()) {
             throw new IllegalArgumentException("Send a card token, never a card number");
         }
-        List<Slice> slices = preview(billId, payments);
+        List<Slice> slices = preview(clinicId, billId, payments);
         try {
             db.sql("INSERT INTO payment_plan (bill_id, card_token, status) VALUES (?, ?, 'ACTIVE')")
                     .params(billId, cardToken)
@@ -70,12 +70,12 @@ public class PlanService {
                     .params(planId, slice.position(), slice.amountCents(), slice.dueOn(), UUID.randomUUID())
                     .update();
         }
-        audit.record("PLAN", "Bill " + billId + " split into " + payments + " payments");
+        audit.record(clinicId, who, "PLAN", "Bill " + billId + " split into " + payments + " payments");
     }
 
-    private long billTotal(long billId) {
-        return db.sql("SELECT total_cents FROM bill WHERE id = ?")
-                .param(billId)
+    private long billTotal(long clinicId, long billId) {
+        return db.sql("SELECT total_cents FROM bill WHERE id = ? AND clinic_id = ?")
+                .params(billId, clinicId)
                 .query(Long.class)
                 .optional()
                 .orElseThrow(() -> new IllegalArgumentException("Bill not found"));
