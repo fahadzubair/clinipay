@@ -19,6 +19,7 @@ class BillUploadTest {
 
     @Autowired BillUpload upload;
     @Autowired JdbcClient db;
+    @Autowired FieldCipher cipher;
     @Autowired DemoData demoData;
 
     @BeforeEach
@@ -31,10 +32,16 @@ class BillUploadTest {
         var result = send(HEADER + "A-1,Ana Madeup,Blood tests,184.50\nA-2,\"Pretend, Sam\",\"X-ray, wrist\",320\n", true);
         assertThat(result.problems()).isEmpty();
         assertThat(result.totalCents()).isEqualTo(50_450);
-        assertThat(db.sql("SELECT description FROM bill WHERE reference = 'A-2'").query(String.class).single())
-                .isEqualTo("X-ray, wrist");
+        String treatment = db.sql("SELECT description_encrypted FROM bill WHERE reference = 'A-2'").query(String.class).single();
+        assertThat(treatment).doesNotContain("X-ray");
+        assertThat(cipher.decrypt(treatment)).isEqualTo("X-ray, wrist");
         assertThat(db.sql("SELECT name_encrypted FROM patient").query(String.class).list())
                 .noneMatch(s -> s.contains("Ana"));
+    }
+
+    @Test
+    void theLongestAllowedTextStillFitsOnceEncrypted() {
+        assertThat(send(HEADER + "A-1," + "語".repeat(100) + "," + "語".repeat(200) + ",20\n", true).saved()).isTrue();
     }
 
     @Test

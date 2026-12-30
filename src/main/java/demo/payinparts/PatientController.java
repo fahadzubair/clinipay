@@ -18,23 +18,25 @@ public class PatientController {
 
     public record View(String clinic, String description, long totalCents, List<Payment> payments) {}
 
-    private record Bill(String clinic, String description, long totalCents) {}
+    private record Bill(String clinic, String descriptionEncrypted, long totalCents) {}
 
     private final JdbcClient db;
     private final PaymentLinks links;
     private final PlanService plans;
+    private final FieldCipher cipher;
 
-    public PatientController(JdbcClient db, PaymentLinks links, PlanService plans) {
+    public PatientController(JdbcClient db, PaymentLinks links, PlanService plans, FieldCipher cipher) {
         this.db = db;
         this.links = links;
         this.plans = plans;
+        this.cipher = cipher;
     }
 
     @PostMapping("/view")
     public View view(@RequestBody Request request) {
         long billId = links.open(request.token()).billId();
         Bill bill = db.sql("""
-                SELECT c.name AS clinic, b.description, b.total_cents
+                SELECT c.name AS clinic, b.description_encrypted, b.total_cents
                 FROM bill b JOIN clinic c ON c.id = b.clinic_id WHERE b.id = ?""")
                 .param(billId)
                 .query(Bill.class)
@@ -45,7 +47,7 @@ public class PatientController {
                 .param(billId)
                 .query(Payment.class)
                 .list();
-        return new View(bill.clinic(), bill.description(), bill.totalCents(), payments);
+        return new View(bill.clinic(), cipher.decrypt(bill.descriptionEncrypted()), bill.totalCents(), payments);
     }
 
     @PostMapping("/preview")
