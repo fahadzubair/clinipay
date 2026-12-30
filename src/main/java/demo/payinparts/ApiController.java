@@ -1,5 +1,7 @@
 package demo.payinparts;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -24,7 +26,7 @@ public class ApiController {
 
     public record NextResult(SimulatedGateway.NextResult result) {}
 
-    public record BillView(long id, String patient, String description, long totalCents, long paidCents, String planStatus) {}
+    public record BillView(long id, String reference, String patient, String description, long totalCents, long paidCents, String planStatus) {}
 
     public record PaymentView(
             long id, long billId, int position, long amountCents, LocalDate dueOn, String status, int declines, String receipt) {}
@@ -44,12 +46,13 @@ public class ApiController {
             List<EventView> events) {}
 
     private record BillRow(
-            long id, String nameEncrypted, String description, long totalCents, long paidCents, String planStatus) {}
+            long id, String reference, String nameEncrypted, String description, long totalCents, long paidCents, String planStatus) {}
 
     private record PaymentKey(long id, UUID chargeKey) {}
 
     private final JdbcClient db;
     private final PlanService plans;
+    private final BillUpload upload;
     private final ChargeService charges;
     private final ClinicRecords clinic;
     private final SimulatedGateway gateway;
@@ -61,6 +64,7 @@ public class ApiController {
     public ApiController(
             JdbcClient db,
             PlanService plans,
+            BillUpload upload,
             ChargeService charges,
             ClinicRecords clinic,
             SimulatedGateway gateway,
@@ -70,6 +74,7 @@ public class ApiController {
             DemoData demoData) {
         this.db = db;
         this.plans = plans;
+        this.upload = upload;
         this.charges = charges;
         this.clinic = clinic;
         this.gateway = gateway;
@@ -82,7 +87,7 @@ public class ApiController {
     @GetMapping("/state")
     public State state(@AuthenticationPrincipal Staff staff) {
         List<BillView> bills = db.sql("""
-                SELECT b.id, pt.name_encrypted, b.description, b.total_cents, p.status AS plan_status,
+                SELECT b.id, b.reference, pt.name_encrypted, b.description, b.total_cents, p.status AS plan_status,
                   COALESCE((SELECT SUM(i.amount_cents) FROM installment i
                             WHERE i.plan_id = p.id AND i.status = 'PAID'), 0) AS paid_cents
                 FROM bill b JOIN patient pt ON pt.id = b.patient_id
@@ -92,7 +97,7 @@ public class ApiController {
                 .list()
                 .stream()
                 .map(r -> new BillView(
-                        r.id(), mask(cipher.decrypt(r.nameEncrypted())), r.description(), r.totalCents(), r.paidCents(), r.planStatus()))
+                        r.id(), r.reference(), mask(cipher.decrypt(r.nameEncrypted())), r.description(), r.totalCents(), r.paidCents(), r.planStatus()))
                 .toList();
         List<PaymentView> payments = db.sql("""
                 SELECT i.id, p.bill_id, i.position, i.amount_cents, i.due_on, i.status, i.declines, i.receipt
@@ -118,12 +123,11 @@ public class ApiController {
         return new State(staff.clinicName(), staff.getUsername(), calendar.today(), gateway.next(), totals, bills, payments, events);
     }
 
-    @GetMapping("/preview")
-    public List<PlanService.Slice> preview(
-            @AuthenticationPrincipal Staff staff,
-            @RequestParam("billId") long billId,
-            @RequestParam("payments") int payments) {
-        return plans.preview(staff.clinicId(), billId, payments);
+    /** Checks a CSV file of bills. With save=true and no problems, it also adds them. */
+    @PostMapping(path = "/bills/upload", consumes = "text/csv")
+    public BillUpload.Result uploadBills(
+            @AuthenticationPrincipal Staff staff, @RequestParam("save") boolean save, InputStream file) throws IOException {
+        return upload.upload(staff.clinicId(), staff.getUsername(), file.readNBytes(BillUpload.MAX_BYTES + 1), save);
     }
 
     @PostMapping("/plans")

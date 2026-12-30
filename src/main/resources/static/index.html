@@ -21,7 +21,14 @@
   </div>
   <p id="match" role="status"></p>
   <div class="cols">
-    <section><h2>Bills</h2><div id="bills"></div></section>
+    <div>
+      <section><h2>Bills</h2><div id="bills"></div></section>
+      <section><h2>Add bills from a file</h2>
+        <label for="file">CSV file (<a href="/sample-bills.csv" download>get a sample</a>)</label>
+        <div class="row left"><input type="file" id="file" accept=".csv,text/csv"><button id="checkfile">Check file</button><button id="savefile" class="main">Add bills</button></div>
+        <div id="uploadresult" role="status"></div>
+      </section>
+    </div>
     <div>
       <section class="steps"><h2>Try it</h2>
         <label for="next">What should the next charge do?</label>
