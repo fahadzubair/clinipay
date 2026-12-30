@@ -10,30 +10,9 @@
 
 A patient gets a $1,200 bill and can't pay it all today. The clinic waits, sends reminders, and often never gets the full amount.
 
-Splitting the bill sounds simple. The hard part is what happens when something goes wrong:
+Splitting the bill sounds simple, until a connection drops while a card is being charged. **Did the patient pay or not?** Guess "no" and you may charge a sick person twice. Guess "yes" and the clinic may never get its money.
 
-- The connection drops while a card is being charged. **Did the patient pay or not?**
-- If you guess "no" and try again, you may charge a sick person twice.
-- If you guess "yes", the clinic may never get its money.
-- All of this involves private health and payment details.
-
-## Why the stakes are high
-
-This kind of software holds two of the most sensitive things a person has: **their health and their money.** A small mistake can expose someone's treatment, charge a sick patient twice, or cost a clinic millions.
-
-| What is at stake | How serious it is |
-|---|---|
-| **HIPAA** (US health privacy law) | Civil fines up to **$73,011 per violation**. If willful neglect is not corrected: from $73,011 up to **$2,190,294 per violation**. The yearly cap for repeating the same violation is $2,190,294. [Source: 2026 federal notice][hipaa] |
-| **GDPR** (EU privacy law) | Fines up to **€20 million or 4% of worldwide yearly sales**, whichever is higher. [Source: Article 83][gdpr] |
-| **A real case** | Health insurer Anthem paid **$16 million** after attackers stole the data of almost **79 million people**. [Source: US health department][anthem] |
-| **The cost of a breach** | **$6.64 million** on average in healthcare in 2026, the most expensive industry for 13 years running. [Source: Becker's, reporting IBM's study][breach] |
-
-Card payments add their own rulebook, PCI DSS. That is why this app is built around one idea: **when unsure, stop and check.**
-
-[hipaa]: https://www.federalregister.gov/documents/2026/01/28/2026-01688/annual-civil-monetary-penalties-inflation-adjustment
-[gdpr]: https://gdpr-info.eu/art-83-gdpr/
-[anthem]: https://www.hhs.gov/hipaa/for-professionals/compliance-enforcement/agreements/anthem/index.html
-[breach]: https://beckershospitalreview.com/healthcare-information-technology/cybersecurity/healthcare-data-breaches-cost-6-64m-on-average-report
+And it all sits on top of people's health and card details, where mistakes are expensive. The average healthcare breach costs [$6.64 million][breach], and one US health insurer paid [$16 million][anthem] after attackers stole the data of almost 79 million people. So I treated every unclear case as a reason to stop, not to guess.
 
 ## The solution
 
@@ -74,29 +53,24 @@ flowchart LR
 
 Each of these has its own automated test.
 
-## Protecting private information
+## How I handled the sensitive parts
 
-- **Card numbers never come in.** The app only accepts a stand-in code (a "token") from the payment provider.
-- **Each clinic sees only its own patients.** Staff must sign in, and every request is limited to their clinic.
-- **Payment links are hard to guess and expire** after 7 days. The database keeps only a fingerprint of each link, not the link itself.
-- **Names and treatments are encrypted** before they are saved.
-- **Names are hidden on screen.** Showing one is recorded, with who looked.
-- **The history never contains** names or card details.
+**I kept card numbers out completely.** The app only accepts a stand-in code (a "token") from the payment provider. You can't leak what you never had.
 
-### How this lines up with the privacy rules
+**I treated the treatment as private, not just the name.** "Eye surgery" on a bill says a lot about someone, so both are encrypted before they are saved.
 
-This demo uses made-up patients only. It is **not certified or fully compliant** with HIPAA, GDPR or PCI DSS. It shows how some of their main ideas look in working software, and what is still missing.
+**I made looking at a name a deliberate act.** Names are hidden on screen, and showing one records who looked. The history itself never contains names or card details.
 
-| What the rules expect | In this demo | Still needed for real patients |
-|---|---|---|
-| Only the right people get in | Staff sign-in, separate clinics, sign-out after 15 idle minutes | An account for each person, a second sign-in step, limits on password guessing |
-| Show only what is needed | Names are hidden until someone asks | Different access for different jobs |
-| Keep a record of access | Viewing a name is recorded, with who did it | Record every access, in a log nobody can edit |
-| Protect stored data | Names and treatments are encrypted | Encrypt the whole database and manage the keys properly |
-| Protect data on the move | Runs on one computer only | Secure connections (HTTPS) everywhere |
-| Keep card data away | Only accepts a token, never a card number | A real provider's card form and a PCI DSS review |
-| Respect patients' rights | Not included | Ways to see, correct and delete data, where the law requires it |
-| Run it responsibly | Not included | Risk assessment, signed agreements with suppliers, staff training, a breach plan |
+**I kept clinics apart on every request.** Staff must sign in, and there are tests that try to reach another clinic's bills and fail. With HIPAA fines reaching [$2.19 million a year][hipaa] for repeating one kind of violation, and GDPR fines up to [€20 million or 4% of worldwide sales][gdpr], hiding a button isn't enough.
+
+**I made payment links expire.** They stop working after 7 days, and the database keeps only a fingerprint of each one, so a stolen copy gives nobody a working link.
+
+**I broke it on purpose.** I removed key payment safety rules to see if the tests would notice. One test missed it, so I made that test stronger.
+
+[hipaa]: https://www.federalregister.gov/documents/2026/01/28/2026-01688/annual-civil-monetary-penalties-inflation-adjustment
+[gdpr]: https://gdpr-info.eu/art-83-gdpr/
+[anthem]: https://www.hhs.gov/hipaa/for-professionals/compliance-enforcement/agreements/anthem/index.html
+[breach]: https://beckershospitalreview.com/healthcare-information-technology/cybersecurity/healthcare-data-breaches-cost-6-64m-on-average-report
 
 ## Try it in two minutes
 
@@ -137,7 +111,7 @@ This is a proposed design. The demo runs on one computer.
 
 ## What a real launch would still need
 
-This is a demo with made-up patients and a pretend payment provider. A real version needs a real provider, stronger sign-in (a second step and limits on password guessing), collection on a timer instead of a button, and reviews against health privacy (HIPAA) and card security (PCI DSS) rules.
+This is a demo with made-up patients and a pretend payment provider, so it is not HIPAA, GDPR or PCI DSS compliant. Before real patients, I would add a real provider, a second sign-in step and limits on password guessing, a full access record, secure connections, ways to correct or delete data, collection on a timer, and an outside review.
 
 ## My work on a healthcare payment platform, 2026
 
