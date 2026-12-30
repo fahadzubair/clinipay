@@ -1,4 +1,4 @@
-package demo.payinparts;
+package demo.clinipay;
 
 import java.util.List;
 import org.springframework.security.core.userdetails.User;

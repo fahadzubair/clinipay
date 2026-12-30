@@ -1,4 +1,4 @@
-package demo.payinparts;
+package demo.clinipay;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.jdbc.core.simple.JdbcClient;

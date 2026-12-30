@@ -1,8 +1,10 @@
-# PayInParts
+# CliniPay
 
-**Let patients pay a medical bill in parts, without ever charging a card twice.**
+**Pay your clinic bill in parts.**
 
-[![Tests](https://github.com/fahadzubair/pay-in-parts/actions/workflows/tests.yml/badge.svg)](https://github.com/fahadzubair/pay-in-parts/actions/workflows/tests.yml)
+Patients pay a medical bill in monthly payments, and no card is ever charged twice.
+
+[![Tests](https://github.com/fahadzubair/clinipay/actions/workflows/tests.yml/badge.svg)](https://github.com/fahadzubair/clinipay/actions/workflows/tests.yml)
 
 ![The app holding a payment after a lost connection](docs/screenshot.png)
 
@@ -115,7 +117,7 @@ This is a demo with made-up patients and a pretend payment provider, so it is no
 
 ## My work on a healthcare payment platform, 2026
 
-The client is confidential. PayInParts is a new project, built in December 2026, based on the kind of problems I solved there. All code and data here are new.
+The client is confidential. CliniPay is a new project, built in December 2026, based on the kind of problems I solved there. All code and data here are new.
 
 | When | What I worked on |
 |---|---|

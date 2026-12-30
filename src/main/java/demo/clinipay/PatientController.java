@@ -1,4 +1,4 @@
-package demo.payinparts;
+package demo.clinipay;
 
 import java.time.LocalDate;
 import java.util.List;

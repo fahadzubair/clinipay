@@ -1,4 +1,4 @@
-package demo.payinparts;
+package demo.clinipay;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;

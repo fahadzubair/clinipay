@@ -1,4 +1,4 @@
-package demo.payinparts;
+package demo.clinipay;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;

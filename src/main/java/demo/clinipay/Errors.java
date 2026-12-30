@@ -1,4 +1,4 @@
-package demo.payinparts;
+package demo.clinipay;
 
 import java.util.Map;
 import org.springframework.http.HttpStatus;

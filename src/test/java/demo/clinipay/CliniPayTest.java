@@ -1,9 +1,9 @@
-package demo.payinparts;
+package demo.clinipay;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import demo.payinparts.SimulatedGateway.NextResult;
+import demo.clinipay.SimulatedGateway.NextResult;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -25,7 +25,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @SpringBootTest
-class PayInPartsTest {
+class CliniPayTest {
     private static final Staff RIVERSIDE = new Staff("riverside", "", 1, "Riverside Clinic");
 
     @Autowired JdbcClient db;
