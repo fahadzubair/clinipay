@@ -1,0 +1,9 @@
+server:
+  address: 127.0.0.1   # demo has no login, so it only listens on this computer
+  port: ${PORT:8080}
+spring:
+  datasource:
+    url: jdbc:h2:mem:payinparts;DB_CLOSE_DELAY=-1
+demo:
+  # Base64 AES key. Left empty, a new one is made at each start, which suits an in-memory database.
+  data-key: ${DATA_KEY:}
