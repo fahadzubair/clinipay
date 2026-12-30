@@ -43,7 +43,7 @@ public class ApiController {
             List<EventView> events) {}
 
     private record BillRow(
-            long id, String reference, String nameEncrypted, String description, long totalCents, long paidCents, String planStatus) {}
+            long id, String reference, String nameEncrypted, String descriptionEncrypted, long totalCents, long paidCents, String planStatus) {}
 
     private record PaymentKey(long id, UUID chargeKey) {}
 
@@ -87,7 +87,7 @@ public class ApiController {
     @GetMapping("/state")
     public State state(@AuthenticationPrincipal Staff staff) {
         List<BillView> bills = db.sql("""
-                SELECT b.id, b.reference, pt.name_encrypted, b.description, b.total_cents, p.status AS plan_status,
+                SELECT b.id, b.reference, pt.name_encrypted, b.description_encrypted, b.total_cents, p.status AS plan_status,
                   COALESCE((SELECT SUM(i.amount_cents) FROM installment i
                             WHERE i.plan_id = p.id AND i.status = 'PAID'), 0) AS paid_cents
                 FROM bill b JOIN patient pt ON pt.id = b.patient_id
@@ -97,7 +97,7 @@ public class ApiController {
                 .list()
                 .stream()
                 .map(r -> new BillView(
-                        r.id(), r.reference(), mask(cipher.decrypt(r.nameEncrypted())), r.description(), r.totalCents(), r.paidCents(), r.planStatus()))
+                        r.id(), r.reference(), mask(cipher.decrypt(r.nameEncrypted())), cipher.decrypt(r.descriptionEncrypted()), r.totalCents(), r.paidCents(), r.planStatus()))
                 .toList();
         List<PaymentView> payments = db.sql("""
                 SELECT i.id, p.bill_id, i.position, i.amount_cents, i.due_on, i.status, i.declines, i.receipt

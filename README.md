@@ -61,7 +61,7 @@ Each of these has its own automated test.
 - **Card numbers never come in.** The app only accepts a stand-in code (a "token") from the payment provider.
 - **Each clinic sees only its own patients.** Staff must sign in, and every request is limited to their clinic.
 - **Payment links are hard to guess and expire** after 7 days. The database keeps only a fingerprint of each link, not the link itself.
-- **Names are encrypted** before they are saved.
+- **Names and treatments are encrypted** before they are saved.
 - **Names are hidden on screen.** Showing one is recorded, with who looked.
 - **The history never contains** names or card details.
 
