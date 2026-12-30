@@ -127,7 +127,7 @@ public class ChargeService {
                       AND NOT EXISTS (SELECT 1 FROM installment i WHERE i.plan_id = payment_plan.id AND i.status <> 'PAID')""")
                     .param(id)
                     .update();
-            audit.record("PAID", "Payment " + id + ": " + message + " (" + receipt + ")");
+            audit.recordPayment(id, "PAID", message + " (" + receipt + ")");
         });
     }
 
@@ -141,7 +141,7 @@ public class ChargeService {
                     .params(UUID.randomUUID(), calendar.today().plusDays(RETRY_AFTER_DAYS), MAX_DECLINES, id)
                     .update();
             if (changed == 1) {
-                audit.record("DECLINED", "Payment " + id + ": " + reason);
+                audit.recordPayment(id, "DECLINED", reason);
             }
         });
     }
@@ -152,7 +152,7 @@ public class ChargeService {
                     .param(id)
                     .update();
             if (changed == 1) {
-                audit.record("ON HOLD", "Payment " + id + ": no answer from the gateway, so it will be checked first");
+                audit.recordPayment(id, "ON HOLD", "no answer from the gateway, so it will be checked first");
             }
         });
     }
@@ -165,7 +165,7 @@ public class ChargeService {
                     .param(id)
                     .update();
             if (changed == 1) {
-                audit.record("SAFE TO RETRY", "Payment " + id + ": checked, no money was taken");
+                audit.recordPayment(id, "SAFE TO RETRY", "checked, no money was taken");
             }
         });
     }

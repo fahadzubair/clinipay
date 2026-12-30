@@ -1,7 +1,9 @@
 package demo.payinparts;
 
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
@@ -10,6 +12,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class SimulatedGateway implements PaymentGateway {
     public enum NextResult { APPROVE, DECLINE, LOST_AFTER_CHARGE, LOST_BEFORE_CHARGE }
+
+    public record Taken(int times, long cents) {}
 
     private record Capture(String receipt, long amountCents) {}
 
@@ -46,8 +50,9 @@ public class SimulatedGateway implements PaymentGateway {
         return Optional.ofNullable(captures.get(key)).map(Capture::receipt);
     }
 
-    public synchronized long totalTakenCents() {
-        return captures.values().stream().mapToLong(Capture::amountCents).sum();
+    public synchronized Taken taken(Collection<UUID> keys) {
+        var found = keys.stream().map(captures::get).filter(Objects::nonNull).toList();
+        return new Taken(found.size(), found.stream().mapToLong(Capture::amountCents).sum());
     }
 
     public synchronized int timesCharged() {
