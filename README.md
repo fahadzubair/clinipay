@@ -29,15 +29,21 @@ When the answer is unclear, it follows one rule: **don't guess, check first.**
 
 ```mermaid
 flowchart LR
-    A[Payment is due] --> B[Charge the card]
-    B -->|Yes| C[Mark as paid]
-    B -->|Declined| D[Try again in 3 days]
-    D -->|3 declines| E[Ask a person to help]
-    B -->|No answer| F[Put on hold]
-    F --> G{Was the card charged?}
-    G -->|Yes| C
-    G -->|No| H[Safe to try again]
-    C --> I[Update the clinic]
+    A["Payment<br/>is due"] --> B["Charge<br/>the card"]
+    B -->|Paid| C["Mark as paid,<br/>tell the clinic"]
+    B -->|No answer| F{"On hold:<br/>was the card<br/>charged?"}
+    F -->|Yes| C
+    F -->|"No, safe to<br/>try again"| A
+    B -->|"Declined: try<br/>again in 3 days"| A
+    B -->|3rd decline| E["Ask a person<br/>to help"]
+    classDef start fill:#e2e8f0,stroke:#64748b,color:#0f172a
+    class A start
+    classDef work fill:#dbeafe,stroke:#2563eb,color:#0f172a
+    class B work
+    classDef check fill:#fef3c7,stroke:#d97706,color:#0f172a
+    class E,F check
+    classDef good fill:#dcfce7,stroke:#16a34a,color:#0f172a
+    class C good
 ```
 
 ## The hard parts, and how they are handled
